@@ -295,15 +295,11 @@ class SecurityMasterDataController extends Controller
             $rules['amortisation_schedule'] = 'required|file|mimes:csv,txt';
         }
 
-        // Check if Call Schedule is required (Callable option type)
-        if ($this->requiresCallSchedule($request->fields, $optionTypeFieldId)) {
-            $rules['call_schedule'] = 'required|file|mimes:csv,txt';
-        }
-
-        // Check if Reset Schedule is required (Perpetual option type)
-        if ($this->requiresResetSchedule($request->fields, $optionTypeFieldId)) {
-            $rules['reset_schedule'] = 'required|file|mimes:csv,txt';
-        }
+        // Call / Reset schedules are optional on update. With no file, the security keeps its
+        // existing schedule rows (including exercised calls and applied resets); approval only
+        // replaces a schedule when the update request carries a new one.
+        $rules['call_schedule'] = 'sometimes|file|mimes:csv,txt';
+        $rules['reset_schedule'] = 'sometimes|file|mimes:csv,txt';
 
         $validated = $request->validate($rules);
 
